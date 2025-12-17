@@ -20,6 +20,12 @@ Config template for NixOS with k0s (Zero Friction Kubernetes)
 }
 ```
 
+### create a password for keepalived
+add this to your sops secrets yaml file with the key `k0s_keepalived_pass`
+```bash
+openssl rand -base64 32
+```
+
 ## Installation in your NixOS configuration
 
 1. Install the first node
