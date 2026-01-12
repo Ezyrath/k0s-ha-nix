@@ -9,34 +9,9 @@ with lib;
 
 let
   cfg = config.services.k0s;
-
-  k0sVersion = "v1.34.1+k0s.1";
-  k0sBinary = pkgs.fetchurl {
-    url = "https://github.com/k0sproject/k0s/releases/download/v1.34.2%2Bk0s.0/k0s-v1.34.2+k0s.0-amd64";
-    # nixprefetch-url https://github.com/k0sproject/k0s/releases/download/v1.34.2%2Bk0s.0/k0s-v1.34.2+k0s.0-amd64
-    sha256 = "03l2x3l1nl1hz35k0w9j59ay8rkkhq7p0cj1yg35mbx5jkscwrc2";
-  };
-
   k0sConfig = pkgs.writeText "k0s.yaml" (builtins.toJSON cfg.config);
-
-  k0s = pkgs.runCommand "k0s" { buildInputs = [ pkgs.installShellFiles ]; } ''
-    mkdir -p $out/bin
-    cp ${k0sBinary} $out/bin/k0s
-    chmod +x $out/bin/k0s
-    installShellCompletion --cmd k0s \
-      --bash <($out/bin/k0s completion bash) \
-      --zsh <($out/bin/k0s completion zsh) \
-      --fish <($out/bin/k0s completion fish)
-  '';
 in
 {
-  imports = [
-    ./network.nix
-    ./keepalived.nix
-    ./haproxy.nix
-    ./sops.nix
-  ];
-
   options.services.k0s = {
     enable = mkEnableOption "k0s kubernetes service";
 
@@ -202,11 +177,11 @@ in
       };
     };
     # Add k0s to system packages
-    environment.systemPackages = [
+    environment.systemPackages = with pkgs; [
       k0s
-      pkgs.openiscsi
-      pkgs.nfs-utils
-      pkgs.cryptsetup
+      openiscsi
+      nfs-utils
+      cryptsetup
     ];
 
     # Systemd service for k0s
